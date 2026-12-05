@@ -1,0 +1,44 @@
+import java.text.SimpleDateFormat
+import groovy.io.FileType
+node('master') {
+stage (" stage 1.0: list system variable") {
+
+sh '''
+echo "GIT_COMMIT" :: $GIT_COMMIT 
+echo "GIT_BRANCH"  ::$GIT_BRANCH 
+echo "GIT_LOCAL_BRANCH" ::$GIT_LOCAL_BRANCH
+echo "GIT_PREVIOUS_SUCCESSFUL_COMMIT " :: $GIT_PREVIOUS_SUCCESSFUL_COMMIT
+echo "GIT_PREVIOUS_SUCCESSFUL_COMMIT " :: $GIT_PREVIOUS_SUCCESSFUL_COMMIT
+echo "GIT_PREVIOUS_SUCCESSFUL_COMMIT " :: $GIT_PREVIOUS_SUCCESSFUL_COMMIT
+echo "GIT_URL " :: $GIT_URL
+echo "GIT_COMMITTER_EMAIL" :: $ GIT_COMMITTER_EMAIL
+'''
+// def since1 = System.getenv('GIT_PREVIOUS_SUCCESSFUL_COMMIT')
+  //    println (since1)
+     //  def job1_url = System.getenv('JOB_URL')
+     //  println(job1_url)
+       sh "echo ${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
+       println(env.GIT_PREVIOUS_SUCCESSFUL_COMMIT)
+       println(env.GIT_SUCCESSFUL_COMMIT)
+       println(env.JOB_URL)
+
+}
+
+stage("checkout") {
+       checkout scm
+      }
+
+      stage("last-changes") {
+        def publisher = LastChanges.getLastChangesPublisher "LAST_SUCCESSFUL_BUILD", "SIDE", "LINE", true, true, "", "", "", "", ""
+              publisher.publishLastChanges()
+              def changes = publisher.getLastChanges()
+              println(changes.getEscapedDiff())
+              for (commit in changes.getCommits()) {
+                  println(commit)
+                  def commitInfo = commit.getCommitInfo()
+                  println(commitInfo)
+                  println(commitInfo.getCommitMessage())
+                  println(commit.getChanges())
+              }
+      }
+      }

@@ -1,0 +1,160 @@
+@Library("jenkins_lib2020@develop") _
+//import org.foo.Utilities
+import java.text.SimpleDateFormat
+import groovy.io.FileType
+import javax.naming.CommunicationException
+import java.net.ConnectException
+import hudson.AbortException
+import java.util.regex.Pattern
+node {
+def proj_list = []
+def repo_list = []
+def String proj_need
+//def USER_INPUT
+def String repo_name
+def regex12 = /^[a-z0-9-]+$/
+    
+stage ( ' stage 0: provided parameters ') {
+   
+      withCredentials([[$class: 'UsernamePasswordMultiBinding', 
+                  credentialsId: '8950209e-7e14-483e-9994-7ef8d48b4ee1', 
+                  usernameVariable: 'GIT_USERNAME', 
+                  passwordVariable: 'GIT_PASSWORD']]) {
+          
+          echo GIT_USERNAME 
+          echo GIT_PASSWORD
+
+  sh '''
+curl --globoff -k -u ${GIT_USERNAME}:${GIT_PASSWORD} https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects | jq . | grep name > projects.list
+
+curl --globoff -k -u ${GIT_USERNAME}:${GIT_PASSWORD} https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/SEAL/repos |jq . | grep name > repos.list
+cat projects.list
+ '''
+  
+  proj_list = sh(returnStdout: true, script: "curl --globoff -k -u ${GIT_USERNAME}:${GIT_PASSWORD} https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects | jq . | grep key")
+                  }
+}
+ stage ('stage 1 : input parameters ' ) {
+     echo " stage1 "
+     
+     //def projects_list = new File('projects.list') as String[]
+     println ("print list")
+     println (proj_list)
+     
+      /* USER_INPUT = input(
+                    message: 'User input required - select a project , that you want create repo?',
+                    parameters: [
+                            [$class: 'ChoiceParameterDefinition',
+                             choices: [proj_list].join('\n'),
+                             name: 'input',
+                             description: 'Menu - select box option']
+                    ])
+      
+      */
+       properties(
+             [parameters([choice(choices: [proj_list].join("\n"),
+               description: 'select a project , that you want create repo', 
+               name: 'USER_INPUT')])])
+               
+ }
+ 
+ stage ('stage 2 : handle input  ' ) {
+  def keep_run = true   
+  
+  
+          
+   def proj_need1 = USER_INPUT.trim()
+   proj_need = string1.proj_key(proj_need1)
+   println USER_INPUT
+   println proj_need
+   
+   withCredentials([[$class: 'UsernamePasswordMultiBinding', 
+                  credentialsId: '8950209e-7e14-483e-9994-7ef8d48b4ee1', 
+                  usernameVariable: 'GIT_USERNAME', 
+                  passwordVariable: 'GIT_PASSWORD']]) {
+repo_list = sh(returnStdout: true, script: "curl --globoff -k -u ${GIT_USERNAME}:${GIT_PASSWORD} \
+https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/${proj_need}/repos|jq . \
+| grep name| grep -v git| grep -v ssh| grep -v ${proj_need} | grep -v http ") 
+sh "curl --globoff -k -u ${GIT_USERNAME}:${GIT_PASSWORD} \
+https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/${proj_need}/repos|jq . \
+| grep name| grep -v git| grep -v ssh| grep -v ${proj_need} | grep -v http >repo123.list" 
+                  }
+println repo_list
+   
+while ( keep_run ) {
+
+        repo_name = input(
+        id: 'repo_name', message: 'Enter a repo name :?', 
+        parameters: [
+        [$class: 'StringParameterDefinition', defaultValue: 'None', description: 'repo name to be created', name: 'REPO_name'],
+        ]
+        )
+
+     echo ("the repo is : "+repo_name)
+  
+   if  ( repo_name ==~ regex12 ) {
+       
+          echo ("the repo is : "+repo_name) 
+          keep_run = false
+         try {
+             string1.checkInput2(repo_name)
+             keep_run = true
+             echo (" please input again, the " +repo_name + " is existing ")
+              }
+              catch(Exception ex) {
+                   keep_run = false
+                 }
+         }
+  else {
+     println (" please input repo name again , wrong repo name ")
+         }
+   
+}
+}
+
+stage ('stage 3 : create repo  ' ) {
+
+withCredentials([[$class: 'UsernamePasswordMultiBinding', 
+                  credentialsId: '8950209e-7e14-483e-9994-7ef8d48b4ee1', 
+                  usernameVariable: 'GIT_USERNAME', 
+                  passwordVariable: 'GIT_PASSWORD']]) {
+    println proj_need
+    println repo_name
+    def String proj11 = proj_need.trim()
+    def String repo11 = repo_name.trim()        
+   sh "echo ${repo11}"
+   sh "echo ${proj11}"
+    
+   sh """ curl --globoff -k -u ${GIT_USERNAME}:${GIT_PASSWORD} -X POST \
+   -H "Content-Type: application/json" -d '{ \
+   "name": "${repo_name}", \
+   "scmId": "git", \
+   "forkable": true }' https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/${proj_need}/repos 
+   """
+    
+  }
+
+}
+
+stage ('stage 4 : create master and develop branch  ' ) {
+echo " create master and develop "
+def String url1 = "devbitbucket.xingtec.on.ca/scm/" + proj_need + "/" + repo_name+ ".git"
+println (url1)
+//git credentialsId: '8950209e-7e14-483e-9994-7ef8d48b4ee1', 
+ //     url: url1
+ withCredentials([[$class: 'UsernamePasswordMultiBinding', 
+                  credentialsId: '8950209e-7e14-483e-9994-7ef8d48b4ee1', 
+                  usernameVariable: 'GIT_USERNAME', 
+                  passwordVariable: 'GIT_PASSWORD']]) {
+                  
+                  sh " git clone https://${GIT_USERNAME}:${GIT_PASSWORD}@${url1} "
+                  }
+string1.createRepo(repo_name)
+
+}
+stage ( 'stage 5 : clean ws ' ) {
+ cleanWs()
+ }
+
+}
+ 

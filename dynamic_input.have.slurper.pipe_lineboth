@@ -1,0 +1,72 @@
+//@Library("jenkins_lib2020@develop") _
+//import org.foo.Utilities
+import java.text.SimpleDateFormat
+import groovy.io.FileType
+import javax.naming.CommunicationException
+import java.net.ConnectException
+import hudson.AbortException
+import groovy.json.JsonSlurper
+node {
+def proj_list = []
+def USER_INPUT
+def String proj_list1
+def String repo_list1
+
+    
+stage ( ' stage 0: provided parameters ') {
+   
+
+//def response1 = httpRequest authentication: '8950209e-7e14-483e-9994-7ef8d48b4ee1', \
+//acceptType: 'APPLICATION_JSON',url : 'https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects',\
+//httpMode: 'GET' 
+  
+ //   println("Status: "+response1.status)
+ //   println("Content: "+response1.content)
+    
+   
+    
+def proj_response = httpRequest authentication: '8950209e-7e14-483e-9994-7ef8d48b4ee1', url : 'https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects', httpMode: 'GET'
+
+def repo_response = httpRequest authentication: '8950209e-7e14-483e-9994-7ef8d48b4ee1', url : 'https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/SEAL/repos', httpMode: 'GET'
+  
+proj_list1 = proj_response.content
+repo_list1 = repo_response.content
+
+}
+
+stage ( 'stage 1: provided parameters' ) {
+    
+   
+    //println (j_input1)
+    def prop1 = readJSON text: proj_list1
+   // println (prop1)
+    
+    println (prop1.values.key)
+    println (prop1.values.name)
+    
+    println(" the below is from JsonSlurper")
+    println(" the below is from JsonSlurper")
+    
+    //prop1.each { name, value ->
+   // echo " name $name --- name $value ,"
+    
+    
+def slurper_proj = new JsonSlurper()
+def result_proj = slurper_proj.parseText(proj_list1)
+ //println (result)
+ 
+ println (result_proj.values.key)
+ println (result_proj.values.name)
+ 
+def slurper_repo = new JsonSlurper()
+def resul_repo2 = slurper_repo.parseText(repo_list1)
+ //println (result2)
+ 
+ println (resul_repo2.values.key)
+ println (resul_repo2.values.name)
+ 
+  
+    
+}
+
+}

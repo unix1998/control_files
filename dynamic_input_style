@@ -1,0 +1,60 @@
+//@Library("jenkins_lib2020@develop") _
+//import org.foo.Utilities
+import java.text.SimpleDateFormat
+import groovy.io.FileType
+import javax.naming.CommunicationException
+import java.net.ConnectException
+import hudson.AbortException
+node {
+def proj_list = []
+def USER_INPUT
+    
+stage ( ' stage 0: provided parameters ') {
+   
+      withCredentials([[$class: 'UsernamePasswordMultiBinding', 
+                  credentialsId: '8950209e-7e14-483e-9994-7ef8d48b4ee1', 
+                  usernameVariable: 'GIT_USERNAME', 
+                  passwordVariable: 'GIT_PASSWORD']]) {
+          
+          echo GIT_USERNAME 
+          echo GIT_PASSWORD
+
+  sh '''
+curl --globoff -k -u ${GIT_USERNAME}:${GIT_USERNAME} https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects | jq . | grep name > projects.list
+cat projects.list
+
+  '''
+  
+  proj_list = sh(returnStdout: true, script: "curl --globoff -k -u ${GIT_USERNAME}:${GIT_USERNAME} https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects | jq . | grep name")
+                  }
+}
+ stage ('stage 1 : input parameters ' ) {
+     echo " stage1 "
+     
+     //def projects_list = new File('projects.list') as String[]
+     println ("print list")
+     println (proj_list)
+     USER_INPUT = input(
+                    message: 'User input required - select a project , that you want create repo?',
+                    parameters: [
+                            [$class: 'ChoiceParameterDefinition',
+                             choices: [proj_list].join('\n'),
+                             name: 'input',
+                             description: 'Menu - select box option']
+                    ])
+      
+ }
+ 
+ stage ('stage 2 : handle input  ' ) {
+     
+      if( "${USER_INPUT}" == "SEAL"){
+                echo "SEAL"
+            } else {
+                echo "not"
+                
+                println USER_INPUT
+            }
+ 
+ }
+}
+ 

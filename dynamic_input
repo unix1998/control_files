@@ -1,0 +1,111 @@
+@Library("jenkins_lib2020@develop") _
+//import org.foo.Utilities
+import java.text.SimpleDateFormat
+import groovy.io.FileType
+import javax.naming.CommunicationException
+import java.net.ConnectException
+import hudson.AbortException
+import groovy.json.JsonSlurper
+node {
+def proj_list = []
+//def USER_INPUT
+def String proj_list1
+def String repo_list1
+def key_projs = [:]
+def key_projs_list = []
+def String proj_name
+def repo_list_of_pj = []
+def String repo_name
+def String tag_name
+
+
+def regex12 = /^[a-z0-9-]+$/
+    
+stage ( ' stage 1: provided parameters ') {
+   
+echo ("test")
+
+/* tag_name = input(      
+        parameters: [
+        choice(choices:  ["TAG1","TAG2","TAG3","TAG9"].join("\n"),defaultValue: 'None', description: 'tag name to be created', name: 'TAG_name')
+        ]
+        )
+        
+        */
+  def my_Tags = input(
+    id: 'coreImageTags', message: 'Enter a tag name to be created ?', 
+    parameters: [
+      [$class: 'StringParameterDefinition', defaultValue: 'None', description: 'create tags', name: 'my_tag_s'],
+    ]
+  )
+
+  echo (" tags: "+my_Tags)
+  
+  tag_name = my_Tags
+ 
+
+}
+
+
+stage ( 'stage 3: handle repos of project' ) {
+
+
+println ("repo_name")
+println (tag_name)
+
+}
+stage ('stage 4 : create Tag  ' ) {
+echo (" create Tag" )
+
+ def x_tag = 'Sep15.from_jenkins'
+
+
+def proj_url = "https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/SEAL/repos/epremium-web/tags"
+              //https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/SEAL/repos/epremium-web/tags
+def request_body_data = """
+    {
+    "name": "${tag_name}",
+     "type":"ANNOTATED", 
+     "message": "This",
+     "startPoint": "refs/heads/develop"
+     }
+"""
+def tag_header = [[name: "X-Atlassian-Token", value: "no-check"]]
+
+println (request_body_data)
+println( " below is json post ")
+
+
+//def tag_create = httpRequest authentication: 'xuminga-DevBitbucket',  customHeaders: [[name: "X-Atlassian-Token", value: "no-check"]],\
+def tag_create = httpRequest authentication: 'xuminga-DevBitbucket', \
+     url : proj_url, \
+     ignoreSslErrors: true, \
+     contentType: 'APPLICATION_JSON', \
+     customHeaders: [[name: "X-Atlassian-Token", value: "no-check"]], \
+     httpMode: 'POST', requestBody: request_body_data
+
+     
+     /* below work well by curl 
+sh """
+curl --globoff -k -u xuminga:NTI2MDYzNjA5NzQwOn2YZGt0bqN6mOWGifY39RTFJjxk -X POST -H "Content-Type: application/json" -H "X-Atlassian-Token:no-check" \
+https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/SEAL/repos/epremium-web/tags \
+-d '{"name":"${x_tag}", "type":"ANNOTATED", "message": "test1234 new", "startPoint": "refs/heads/feature/Jenkins_dsl_demo"}' 
+"""
+  The above works using curl */
+  
+     // feature/Jenkins_dsl_demo
+println (request_body_data)
+println( " below is json post ")
+//def repo_response_create = httpRequest authentication: 'xuminga-DevBitbucket', \
+//     url : proj_url_create, \
+//     ignoreSslErrors: true, \
+//     contentType: 'APPLICATION_JSON', \
+//     httpMode: 'POST', requestBody: request_body_data
+  }
+
+
+stage ('stage 4 : create master develop branch  ' ) {
+
+echo ("dry run")
+}
+}
