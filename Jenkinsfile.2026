@@ -1,8 +1,13 @@
 // Jenkinsfile
 @Library("jenkins_lib2020@develop") _
+import MathUtils
 deployApp {
     appName      = 'payment-service'
     environment  = 'prod_0001.2026'
     repoName     = 'libs-release-local'
     artifactPath = 'target/*.jar'
 }
+int result = MathUtils.add(2, 5)
+echo "Result: ${result}" // Prints: Result: 7
+echo "Result: ${result}"      // Prints: Result: 7 (Preferred Jenkins step)
+println "Result: ${result}"   // Also prints: Result: 7 (Standard Groovy)
