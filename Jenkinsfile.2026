@@ -1,0 +1,8 @@
+// Jenkinsfile
+@Library("jenkins_lib2020@develop") _
+deployApp {
+    appName      = 'payment-service'
+    environment  = 'prod_0001.2026'
+    repoName     = 'libs-release-local'
+    artifactPath = 'target/*.jar'
+}

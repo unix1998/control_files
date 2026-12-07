@@ -76,8 +76,8 @@ println (request_body_data)
 println( " below is json post ")
 
 
-//def tag_create = httpRequest authentication: 'xuminga-DevBitbucket',  customHeaders: [[name: "X-Atlassian-Token", value: "no-check"]],\
-def tag_create = httpRequest authentication: 'xuminga-DevBitbucket', \
+//def tag_create = httpRequest authentication: 'xingtec_user_a-DevBitbucket',  customHeaders: [[name: "X-Atlassian-Token", value: "no-check"]],\
+def tag_create = httpRequest authentication: 'xingtec_user_a-DevBitbucket', \
      url : proj_url, \
      ignoreSslErrors: true, \
      contentType: 'APPLICATION_JSON', \
@@ -87,7 +87,7 @@ def tag_create = httpRequest authentication: 'xuminga-DevBitbucket', \
      
      /* below work well by curl 
 sh """
-curl --globoff -k -u xuminga:NTI2MDYzNjA5NzQwOn2YZGt0bqN6mOWGifY39RTFJjxk -X POST -H "Content-Type: application/json" -H "X-Atlassian-Token:no-check" \
+curl --globoff -k -u xingtec_user_a:NTI2MD -X POST -H "Content-Type: application/json" -H "X-Atlassian-Token:no-check" \
 https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/SEAL/repos/epremium-web/tags \
 -d '{"name":"${x_tag}", "type":"ANNOTATED", "message": "test1234 new", "startPoint": "refs/heads/feature/Jenkins_dsl_demo"}' 
 """
@@ -96,7 +96,7 @@ https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/SEAL/repos/epremium-web
      // feature/Jenkins_dsl_demo
 println (request_body_data)
 println( " below is json post ")
-//def repo_response_create = httpRequest authentication: 'xuminga-DevBitbucket', \
+//def repo_response_create = httpRequest authentication: 'xingtec_user_a-DevBitbucket', \
 //     url : proj_url_create, \
 //     ignoreSslErrors: true, \
 //     contentType: 'APPLICATION_JSON', \
