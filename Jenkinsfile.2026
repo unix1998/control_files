@@ -11,5 +11,5 @@ int result = MathUtils.add(2, 5)
 echo "Result: ${result}" // Prints: Result: 7
 echo "Result: ${result}"      // Prints: Result: 7 (Preferred Jenkins step)
 println "Result: ${result}"   // Also prints: Result: 7 (Standard Groovy)
-int res2 = MathTime1.Mathtime1(3, 5)
+int res2 = MathTime1.Time1(3, 5)
 echo "Result: ${res2)"
