@@ -1,6 +1,6 @@
 // Jenkinsfile
 @Library("jenkins_lib2020@develop") _
-//import MathUtils
+import org/foo/MathUtils
 deployApp {
     appName      = 'payment-service'
     environment  = 'prod_0001.2026'
