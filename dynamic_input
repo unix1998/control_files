@@ -60,8 +60,8 @@ echo (" create Tag" )
  def x_tag = 'Sep15.from_jenkins'
 
 
-def proj_url = "https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/SEAL/repos/epremium-web/tags"
-              //https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/SEAL/repos/epremium-web/tags
+def proj_url = "https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/SEAL/repos/xingTs-web/tags"
+              //https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/SEAL/repos/xingTs-web/tags
 def request_body_data = """
     {
     "name": "${tag_name}",
@@ -88,7 +88,7 @@ def tag_create = httpRequest authentication: 'xingtec_user_a-DevBitbucket', \
      /* below work well by curl 
 sh """
 curl --globoff -k -u xingtec_user_a:NTI2MD -X POST -H "Content-Type: application/json" -H "X-Atlassian-Token:no-check" \
-https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/SEAL/repos/epremium-web/tags \
+https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/SEAL/repos/xingTs-web/tags \
 -d '{"name":"${x_tag}", "type":"ANNOTATED", "message": "test1234 new", "startPoint": "refs/heads/feature/Jenkins_dsl_demo"}' 
 """
   The above works using curl */

@@ -16,7 +16,7 @@ def String repo_list1
 stage ( ' stage 0: provided parameters ') {
    
 
-//def response1 = httpRequest authentication: '8950209e-7e14-483e-9994-7ef8d48b4ee1', \
+//def response1 = httpRequest authentication: '8950209e-abcd-456-7895-7ef8d48b4ee1', \
 //acceptType: 'APPLICATION_JSON',url : 'https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects',\
 //httpMode: 'GET' 
   
@@ -25,9 +25,9 @@ stage ( ' stage 0: provided parameters ') {
     
    
     
-def proj_response = httpRequest authentication: '8950209e-7e14-483e-9994-7ef8d48b4ee1', url : 'https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects', httpMode: 'GET'
+def proj_response = httpRequest authentication: '8950209e-abcd-456-7895-7ef8d48b4ee1', url : 'https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects', httpMode: 'GET'
 
-def repo_response = httpRequest authentication: '8950209e-7e14-483e-9994-7ef8d48b4ee1', url : 'https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/SEAL/repos', httpMode: 'GET'
+def repo_response = httpRequest authentication: '8950209e-abcd-456-7895-7ef8d48b4ee1', url : 'https://devbitbucket.xingtec.on.ca/rest/api/1.0/projects/SEAL/repos', httpMode: 'GET'
   
 proj_list1 = proj_response.content
 repo_list1 = repo_response.content
